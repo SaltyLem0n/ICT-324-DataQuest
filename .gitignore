@@ -1,0 +1,5 @@
+# Keep local course slide downloads out of public repo
+ICT324-Day*.pdf
+ICT324-Day*.docx
+*.log
+*.tmp

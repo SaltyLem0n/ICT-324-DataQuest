@@ -1,0 +1,864 @@
+/**
+ * app.js
+ * Object-Oriented controller for ICT 324 DataQuest Exam Study Hub.
+ */
+class DataQuestApp {
+  constructor() {
+    this.storageKey = "ict324_dataquest_progress_v1";
+    this.lang = "en";
+    this.activeView = "lessons";
+    this.viewHistory = ["lessons"];
+    this.activeLessonId = ICT324_DATA.lessons[0].id;
+    this.activeLab = "rfm";
+    this.activeQuizDay = "ALL";
+    this.nbDatasetKey = "weather";
+    this.kmPresetKey = "worksheet";
+    this.progress = this.loadProgress();
+
+    this.nbDatasets = {
+      weather: {
+        title: "Weather / Play Tennis (Day 10 & Day 11 Demo 1)",
+        classes: ["yes", "no"],
+        classCounts: { yes: 9, no: 5 },
+        attributes: {
+          outlook: { rainy: { yes: 2, no: 3 }, overcast: { yes: 4, no: 0 }, sunny: { yes: 3, no: 2 } },
+          temperature: { hot: { yes: 2, no: 2 }, mild: { yes: 4, no: 2 }, cool: { yes: 3, no: 1 } },
+          humidity: { high: { yes: 3, no: 4 }, normal: { yes: 6, no: 1 } },
+          windy: { true: { yes: 3, no: 3 }, false: { yes: 6, no: 2 } }
+        },
+        presets: [
+          { label: "Day 11 Case #1: sunny, cool, normal, false (Yes 0.88)", sample: { outlook: "sunny", temperature: "cool", humidity: "normal", windy: "false" } },
+          { label: "Day 11 Case #2: rainy, mild, high, false (No 0.57 exact Laplace)", sample: { outlook: "rainy", temperature: "mild", humidity: "high", windy: "false" } },
+          { label: "Day 10 Slide 31: sunny, cool, high, true", sample: { outlook: "sunny", temperature: "cool", humidity: "high", windy: "true" } },
+          { label: "Zero-Prob Demo: overcast, hot, high, false", sample: { outlook: "overcast", temperature: "hot", humidity: "high", windy: "false" } }
+        ]
+      },
+      computer: {
+        title: "Buys Computer (Day 11 Demo 2)",
+        classes: ["yes", "no"],
+        classCounts: { yes: 9, no: 5 },
+        attributes: {
+          age: { "<=30": { yes: 2, no: 3 }, "31..40": { yes: 4, no: 0 }, ">40": { yes: 3, no: 2 } },
+          income: { high: { yes: 2, no: 2 }, medium: { yes: 4, no: 2 }, low: { yes: 3, no: 1 } },
+          student: { no: { yes: 3, no: 4 }, yes: { yes: 6, no: 1 } },
+          credit_rating: { excellent: { yes: 3, no: 3 }, fair: { yes: 6, no: 2 } }
+        },
+        presets: [
+          { label: "Day 11 Demo 2: <=30, medium, yes, fair (Yes 0.77)", sample: { age: "<=30", income: "medium", student: "yes", credit_rating: "fair" } },
+          { label: "Zero-Prob Demo: 31..40, high, no, excellent", sample: { age: "31..40", income: "high", student: "no", credit_rating: "excellent" } }
+        ]
+      }
+    };
+
+    this.igPresets = {
+      outlook: "sunny: 2, 3\novercast: 4, 0\nrainy: 3, 2",
+      humidity: "high: 3, 4\nnormal: 6, 1",
+      age: "<=30: 2, 3\n31..40: 4, 0\n>40: 3, 2",
+      age_left_student: "no: 0, 3\nyes: 2, 0",
+      age_right_credit: "excellent: 0, 2\nfair: 3, 0"
+    };
+
+    this.kmPresets = {
+      worksheet: {
+        points: [
+          { id: "A", x: 3, y: 2 },
+          { id: "B", x: 3, y: 3 },
+          { id: "C", x: 5, y: 4 },
+          { id: "D", x: 7, y: 8 },
+          { id: "E", x: 9, y: 9 }
+        ],
+        centroids: [{ x: 3, y: 2 }, { x: 5, y: 4 }]
+      },
+      slide9: {
+        points: [
+          { id: "A", x: 1, y: 1 },
+          { id: "B", x: 1.5, y: 2 },
+          { id: "C", x: 3, y: 3.5 },
+          { id: "D", x: 5, y: 7 },
+          { id: "E", x: 3.5, y: 5 },
+          { id: "F", x: 4.5, y: 5 }
+        ],
+        centroids: [{ x: 1, y: 1 }, { x: 5, y: 7 }]
+      }
+    };
+  }
+
+  init() {
+    this.bindNavigation();
+    this.renderLessons();
+    this.renderReferenceTables();
+    this.initLabs();
+    this.initScratchpad();
+    this.renderQuiz();
+    this.updateStats();
+  }
+
+  loadProgress() {
+    try {
+      const raw = localStorage.getItem(this.storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          viewedLessons: Array.isArray(parsed.viewedLessons) ? parsed.viewedLessons : [],
+          quizState: parsed.quizState || {}
+        };
+      }
+    } catch (_) {}
+    return { viewedLessons: [], quizState: {} };
+  }
+
+  saveProgress() {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(this.progress));
+    } catch (_) {}
+    this.updateStats();
+  }
+
+  updateStats() {
+    const totalLessons = ICT324_DATA.lessons.length;
+    const viewed = this.progress.viewedLessons.length;
+    const totalQuiz = ICT324_DATA.quiz.length;
+    let mastered = 0;
+    let revisit = 0;
+    for (const q of ICT324_DATA.quiz) {
+      const st = this.progress.quizState[q.id];
+      if (st?.mastered) mastered++;
+      if (st?.revisit) revisit++;
+    }
+    const elL = document.getElementById("stat-lessons");
+    const elM = document.getElementById("stat-mastered");
+    const elR = document.getElementById("stat-revisit");
+    const elRF = document.getElementById("revisit-filter-btn");
+    if (elL) elL.textContent = `${viewed} / ${totalLessons}`;
+    if (elM) elM.textContent = `${mastered} / ${totalQuiz}`;
+    if (elR) elR.textContent = String(revisit);
+    if (elRF) elRF.textContent = `Revisit List Only (${revisit})`;
+  }
+
+  bindNavigation() {
+    document.querySelectorAll(".tabs button[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => this.switchView(btn.dataset.view, true));
+    });
+
+    document.getElementById("dash-btn")?.addEventListener("click", () => {
+      this.switchView("lessons", true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("brand-home")?.addEventListener("click", e => {
+      e.preventDefault();
+      this.switchView("lessons", true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("back-btn")?.addEventListener("click", () => {
+      if (this.viewHistory.length > 1) {
+        this.viewHistory.pop();
+        const prev = this.viewHistory[this.viewHistory.length - 1];
+        this.switchView(prev, false);
+      } else {
+        this.switchView("lessons", false);
+      }
+    });
+
+    document.getElementById("lang-toggle")?.addEventListener("click", () => {
+      this.lang = this.lang === "en" ? "th" : "en";
+      this.applyLanguage();
+    });
+
+    document.getElementById("reset-progress")?.addEventListener("click", () => {
+      this.progress = { viewedLessons: [], quizState: {} };
+      this.saveProgress();
+      this.renderLessons();
+      this.renderQuiz();
+    });
+
+    document.getElementById("print-blank")?.addEventListener("click", () => this.printWorksheet(false));
+    document.getElementById("print-key")?.addEventListener("click", () => this.printWorksheet(true));
+  }
+
+  switchView(viewName, recordHistory = true) {
+    this.activeView = viewName;
+    if (recordHistory && this.viewHistory[this.viewHistory.length - 1] !== viewName) {
+      this.viewHistory.push(viewName);
+    }
+    document.querySelectorAll(".tabs button[data-view]").forEach(b => {
+      b.classList.toggle("active", b.dataset.view === viewName);
+    });
+    document.querySelectorAll("section.view").forEach(sec => {
+      sec.hidden = sec.id !== `view-${viewName}`;
+    });
+  }
+
+  applyLanguage() {
+    const dict = ICT324_DATA.i18n[this.lang];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => {
+      const key = el.getAttribute("data-i18n-html");
+      if (dict[key]) el.innerHTML = dict[key];
+    });
+  }
+
+  // ---- MICRO-LESSONS ----
+  renderLessons() {
+    const nav = document.getElementById("lesson-nav");
+    if (!nav) return;
+    nav.innerHTML = "";
+    ICT324_DATA.lessons.forEach(lesson => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isViewed = this.progress.viewedLessons.includes(lesson.id);
+      if (lesson.id === this.activeLessonId) btn.classList.add("active");
+      if (isViewed) btn.classList.add("viewed");
+      btn.innerHTML = `<span class="nav-day">${lesson.day} ${isViewed ? "✓" : ""}</span><span>${lesson.title}</span>`;
+      btn.addEventListener("click", () => {
+        this.activeLessonId = lesson.id;
+        this.markLessonViewed(lesson.id);
+        this.renderLessons();
+      });
+      nav.appendChild(btn);
+    });
+    this.markLessonViewed(this.activeLessonId);
+    this.renderActiveLesson();
+  }
+
+  markLessonViewed(id) {
+    if (!this.progress.viewedLessons.includes(id)) {
+      this.progress.viewedLessons.push(id);
+      this.saveProgress();
+    }
+  }
+
+  renderActiveLesson() {
+    const container = document.getElementById("lesson-content");
+    const idx = ICT324_DATA.lessons.findIndex(l => l.id === this.activeLessonId);
+    const lesson = ICT324_DATA.lessons[idx] || ICT324_DATA.lessons[0];
+    if (!container || !lesson) return;
+
+    let tableHtml = "";
+    if (lesson.table) {
+      const ths = lesson.table.headers.map(h => `<th>${h}</th>`).join("");
+      const trs = lesson.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+      tableHtml = `<div class="table-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+    }
+
+    let calloutHtml = "";
+    if (lesson.callout) {
+      calloutHtml = `<div class="callout ${lesson.callout.type}"><strong>${lesson.callout.title}:</strong> ${lesson.callout.text}</div>`;
+    }
+
+    const prevLesson = idx > 0 ? ICT324_DATA.lessons[idx - 1] : null;
+    const nextLesson = idx < ICT324_DATA.lessons.length - 1 ? ICT324_DATA.lessons[idx + 1] : null;
+
+    container.innerHTML = `
+      <article class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+          <span class="tag cyan">${lesson.day}</span>
+          <span class="tag">${lesson.slideRef}</span>
+        </div>
+        <h2 style="margin-top:.5rem">${lesson.title}</h2>
+        <p class="muted"><strong>Objective:</strong> ${lesson.objective}</p>
+        <p>${lesson.summary}</p>
+        <h3>Key Exam Concepts</h3>
+        <ul class="key-list">${lesson.keyPoints.map(p => `<li>${p}</li>`).join("")}</ul>
+        ${tableHtml}
+        ${calloutHtml}
+        <div style="display:flex;justify-content:space-between;margin-top:1.2rem;flex-wrap:wrap;gap:.5rem">
+          <button type="button" class="small" id="prev-lesson-btn" ${prevLesson ? "" : "disabled"}>← Previous Lesson</button>
+          <button type="button" class="small primary" id="jump-quiz-btn">Practice ${lesson.day} Quiz →</button>
+          <button type="button" class="small" id="next-lesson-btn" ${nextLesson ? "" : "disabled"}>Next Lesson →</button>
+        </div>
+      </article>
+    `;
+
+    document.getElementById("prev-lesson-btn")?.addEventListener("click", () => {
+      if (prevLesson) { this.activeLessonId = prevLesson.id; this.renderLessons(); }
+    });
+    document.getElementById("next-lesson-btn")?.addEventListener("click", () => {
+      if (nextLesson) { this.activeLessonId = nextLesson.id; this.renderLessons(); }
+    });
+    document.getElementById("jump-quiz-btn")?.addEventListener("click", () => {
+      this.activeQuizDay = lesson.day;
+      this.switchView("quiz", true);
+      this.syncQuizFilterButtons();
+      this.renderQuiz();
+    });
+  }
+
+  // ---- INTERACTIVE LABS ----
+  initLabs() {
+    document.querySelectorAll(".lab-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        this.activeLab = btn.dataset.lab;
+        document.querySelectorAll(".lab-tab").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".lab-pane").forEach(p => { p.hidden = p.id !== `lab-${this.activeLab}`; });
+      });
+    });
+
+    // Lab 1: RFM
+    ["rfm-r", "rfm-f", "rfm-m"].forEach(id => document.getElementById(id)?.addEventListener("input", () => this.updateRFMLab()));
+    document.querySelectorAll("[data-rfm-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [r, f, m] = btn.dataset.rfmPreset.split(",");
+        document.getElementById("rfm-r").value = r;
+        document.getElementById("rfm-f").value = f;
+        document.getElementById("rfm-m").value = m;
+        this.updateRFMLab();
+      });
+    });
+    this.updateRFMLab();
+
+    // Lab 2: Confusion Matrix + Cost/Weights/SMOTE
+    ["cm-tp", "cm-fp", "cm-fn", "cm-tn"].forEach(id => document.getElementById(id)?.addEventListener("input", () => this.updateConfusionLab()));
+    document.querySelectorAll("[data-cm-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [tp, fp, fn, tn] = btn.dataset.cmPreset.split(",");
+        document.getElementById("cm-tp").value = tp;
+        document.getElementById("cm-fp").value = fp;
+        document.getElementById("cm-fn").value = fn;
+        document.getElementById("cm-tn").value = tn;
+        this.updateConfusionLab();
+      });
+    });
+    ["cost-fp", "cost-fn", "cw-pos", "cw-neg", "sm-a", "sm-b", "sm-l"].forEach(id => {
+      document.getElementById(id)?.addEventListener("input", () => this.updateImbalanceLab());
+    });
+    this.updateConfusionLab();
+    this.updateImbalanceLab();
+
+    // Lab 3: Entropy & Info Gain
+    document.getElementById("ig-input")?.addEventListener("input", () => this.updateEntropyLab());
+    document.querySelectorAll("[data-ig-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("ig-input").value = this.igPresets[btn.dataset.igPreset];
+        this.updateEntropyLab();
+      });
+    });
+    this.updateEntropyLab();
+
+    // Lab 4: Naive Bayes
+    document.querySelectorAll("[data-nb-dataset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        this.nbDatasetKey = btn.dataset.nbDataset;
+        document.querySelectorAll("[data-nb-dataset]").forEach(b => b.classList.toggle("active", b === btn));
+        this.renderNBControls();
+      });
+    });
+    document.getElementById("nb-laplace")?.addEventListener("change", () => this.updateNBLab());
+    this.renderNBControls();
+
+    // Lab 5: k-NN, Nested CV, Paired t-Test
+    ["knn-q-age", "knn-q-inc", "knn-a-age", "knn-a-inc", "knn-b-age", "knn-b-inc"].forEach(id => {
+      document.getElementById(id)?.addEventListener("input", () => this.updateKNNLab());
+    });
+    ["ncv-grid", "ncv-in", "ncv-out"].forEach(id => document.getElementById(id)?.addEventListener("input", () => this.updateNestedCVLab()));
+    ["tt-dbar", "tt-s", "tt-k"].forEach(id => document.getElementById(id)?.addEventListener("input", () => this.updateTTestLab()));
+    this.updateKNNLab();
+    this.updateNestedCVLab();
+    this.updateTTestLab();
+
+    // Lab 6: Clustering
+    document.querySelectorAll("[data-km-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        this.kmPresetKey = btn.dataset.kmPreset;
+        document.querySelectorAll("[data-km-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        this.updateKMeansLab();
+      });
+    });
+    document.querySelectorAll("[data-hc-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-hc-preset]").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("hc-input").value = btn.dataset.hcPreset === "worksheet" ? "1, 2, 4, 8, 13" : "1, 2, 6, 8, 15";
+        this.updateHierarchicalLab();
+      });
+    });
+    document.getElementById("hc-input")?.addEventListener("input", () => this.updateHierarchicalLab());
+    this.updateKMeansLab();
+    this.updateHierarchicalLab();
+  }
+
+  updateRFMLab() {
+    const r = document.getElementById("rfm-r").value;
+    const f = document.getElementById("rfm-f").value;
+    const m = document.getElementById("rfm-m").value;
+    const res = DataMiningEngine.computeRFM(r, f, m, false);
+    document.getElementById("rfm-output").innerHTML = `
+      <div class="grid-3">
+        <div class="metric-card"><div class="m-label">3-Digit RFM Score</div><div class="m-val">${res.code}</div><div class="m-sub">R=${res.R} (from 6−${res.rawRecencyBin}), F=${res.F}, M=${res.M}</div></div>
+        <div class="metric-card"><div class="m-label">Assigned Segment</div><div class="m-val" style="color:var(--green)">${res.segment}</div><div class="m-sub">Top-to-bottom rule match</div></div>
+        <div class="metric-card"><div class="m-label">Recommended Action</div><div style="font-size:.9rem;margin-top:.3rem">${res.action}</div></div>
+      </div>
+      <div class="step-box">Formula: ${res.formula}</div>
+    `;
+  }
+
+  updateConfusionLab() {
+    const tp = document.getElementById("cm-tp").value;
+    const fp = document.getElementById("cm-fp").value;
+    const fn = document.getElementById("cm-fn").value;
+    const tn = document.getElementById("cm-tn").value;
+    const m = DataMiningEngine.computeConfusionMetrics(tp, fp, fn, tn);
+    const pct = v => `${(v * 100).toFixed(1)}%`;
+
+    document.getElementById("cm-output").innerHTML = `
+      <div class="grid-4">
+        <div class="metric-card"><div class="m-label">Accuracy</div><div class="m-val">${pct(m.accuracy)}</div><div class="m-sub">Baseline: ${pct(m.baselineAcc)}</div></div>
+        <div class="metric-card"><div class="m-label">Precision (Pos)</div><div class="m-val" style="color:var(--purple)">${pct(m.precision)}</div><div class="m-sub">${m.TP} / (${m.TP}+${m.FP})</div></div>
+        <div class="metric-card"><div class="m-label">Recall / TPR</div><div class="m-val" style="color:var(--green)">${pct(m.recall)}</div><div class="m-sub">${m.TP} / (${m.TP}+${m.FN})</div></div>
+        <div class="metric-card"><div class="m-label">F1-Measure</div><div class="m-val" style="color:var(--amber)">${pct(m.f1)}</div><div class="m-sub">FPR = ${pct(m.fpr)}</div></div>
+      </div>
+      <div class="step-box">Total = ${m.total} (Actual +: ${m.actualPos}, Actual −: ${m.actualNeg})
+Accuracy  = (${m.TP} + ${m.TN}) / ${m.total} = ${pct(m.accuracy)}  (Lazy Majority Baseline = ${pct(m.baselineAcc)})
+Precision = ${m.TP} / (${m.TP} + ${m.FP}) = ${pct(m.precision)}   |   Neg Precision = ${pct(m.negPrecision)}
+Recall    = ${m.TP} / (${m.TP} + ${m.FN}) = ${pct(m.recall)}   |   Neg Recall    = ${pct(m.negRecall)}
+F1        = 2 · P · R / (P + R) = ${pct(m.f1)}   |   FPR = ${m.FP}/(${m.FP}+${m.TN}) = ${pct(m.fpr)}</div>
+    `;
+  }
+
+  updateImbalanceLab() {
+    const cfp = document.getElementById("cost-fp").value;
+    const cfn = document.getElementById("cost-fn").value;
+    const thr = DataMiningEngine.computeCostThreshold(cfp, cfn);
+    document.getElementById("cost-output").textContent =
+      `threshold = ${cfp} / (${cfp} + ${cfn}) = ${thr.toFixed(3)}\nFlag positive when P >= ${thr.toFixed(3)}`;
+
+    const pos = document.getElementById("cw-pos").value;
+    const neg = document.getElementById("cw-neg").value;
+    const cw = DataMiningEngine.computeClassWeights(pos, neg);
+    document.getElementById("cw-output").textContent =
+      `n = ${cw.total}\nw(+) = ${cw.wPos.toFixed(3)}  |  w(−) = ${cw.wNeg.toFixed(3)}\nMiss hurts ${cw.ratio.toFixed(2)}× as much as FP`;
+
+    const parsePt = s => String(s).split(",").map(v => Number(v.trim()) || 0);
+    const a = parsePt(document.getElementById("sm-a").value);
+    const b = parsePt(document.getElementById("sm-b").value);
+    const lam = Number(document.getElementById("sm-l").value) || 0;
+    const pt = DataMiningEngine.computeSMOTE(a, b, lam);
+    document.getElementById("smote-output").textContent =
+      `new = (${a.join(", ")}) + ${lam}·(${b.map((v, i) => (v - a[i]).toFixed(1)).join(", ")})\n    = (${pt.map(v => v.toFixed(2)).join(", ")})`;
+  }
+
+  updateEntropyLab() {
+    const raw = document.getElementById("ig-input").value.trim().split("\n").filter(Boolean);
+    const branches = raw.map((line, i) => {
+      const [namePart, countsPart] = line.includes(":") ? line.split(":") : [`Branch ${i + 1}`, line];
+      const counts = (countsPart || "").split(",").map(x => Number(x.trim()) || 0);
+      return { name: namePart.trim(), counts: counts.length >= 2 ? counts : [0, 0] };
+    });
+    const res = DataMiningEngine.informationGain(branches);
+    const branchLines = res.branches.map(b =>
+      `  ${b.name.padEnd(12)} [${b.counts.join(", ")}] (n=${b.size}): H = ${b.entropy.toFixed(3)} bits  →  weight ${b.size}/${res.totalSamples} · ${b.entropy.toFixed(3)} = ${(b.weight * b.entropy).toFixed(3)}`
+    ).join("\n");
+
+    document.getElementById("ig-output").innerHTML = `
+      <div class="grid-3">
+        <div class="metric-card"><div class="m-label">Parent Entropy H(D)</div><div class="m-val">${res.parentEntropy.toFixed(3)}</div><div class="m-sub">Counts [${res.parentCounts.join(", ")}], n=${res.totalSamples}</div></div>
+        <div class="metric-card"><div class="m-label">Weighted Info After</div><div class="m-val" style="color:var(--purple)">${res.weightedEntropy.toFixed(3)}</div><div class="m-sub">bits</div></div>
+        <div class="metric-card"><div class="m-label">Information Gain</div><div class="m-val" style="color:var(--green)">${res.gain.toFixed(3)}</div><div class="m-sub">H(D) − Info_after</div></div>
+      </div>
+      <div class="step-box">Before split: H([${res.parentCounts.join(", ")}]) = ${res.parentEntropy.toFixed(3)} bits\nBranches:\n${branchLines}\nInfo after = ${res.weightedEntropy.toFixed(3)} bits\nGain = ${res.parentEntropy.toFixed(3)} − ${res.weightedEntropy.toFixed(3)} = ${res.gain.toFixed(3)} bits</div>
+    `;
+  }
+
+  renderNBControls() {
+    const ds = this.nbDatasets[this.nbDatasetKey];
+    const controls = document.getElementById("nb-controls");
+    const presets = document.getElementById("nb-presets");
+    controls.innerHTML = "";
+    for (const [attr, vals] of Object.entries(ds.attributes)) {
+      const div = document.createElement("div");
+      const options = Object.keys(vals).map(v => `<option value="${v}">${v}</option>`).join("");
+      div.innerHTML = `<label for="nb-attr-${attr}">${attr}</label><select id="nb-attr-${attr}" data-nb-attr="${attr}">${options}</select>`;
+      controls.appendChild(div);
+    }
+    controls.querySelectorAll("select").forEach(sel => sel.addEventListener("change", () => this.updateNBLab()));
+
+    presets.innerHTML = "";
+    ds.presets.forEach(p => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "small";
+      btn.textContent = p.label;
+      btn.addEventListener("click", () => {
+        for (const [k, v] of Object.entries(p.sample)) {
+          const el = document.getElementById(`nb-attr-${k}`);
+          if (el) el.value = v;
+        }
+        this.updateNBLab();
+      });
+      presets.appendChild(btn);
+    });
+
+    // Load first preset
+    const first = ds.presets[0].sample;
+    for (const [k, v] of Object.entries(first)) {
+      const el = document.getElementById(`nb-attr-${k}`);
+      if (el) el.value = v;
+    }
+    this.updateNBLab();
+  }
+
+  updateNBLab() {
+    const ds = this.nbDatasets[this.nbDatasetKey];
+    const useLaplace = document.getElementById("nb-laplace").checked;
+    const sample = {};
+    document.querySelectorAll("[data-nb-attr]").forEach(sel => {
+      sample[sel.dataset.nbAttr] = sel.value;
+    });
+    const res = DataMiningEngine.naiveBayesPredict(ds, sample, useLaplace);
+
+    const lines = ds.classes.map(cls => {
+      const c = res.classes[cls];
+      const fracs = c.terms.map(t => `${t.num}/${t.den}`).join(" × ");
+      return `Class "${cls.toUpperCase()}":\n  Likelihood = ${fracs} = ${c.likelihood.toFixed(4)}\n  Normalized P(${cls}) = ${c.likelihood.toFixed(4)} / ${res.sumLikelihood.toFixed(4)} = ${(c.posterior * 100).toFixed(1)}% (${c.posterior.toFixed(2)})`;
+    }).join("\n\n");
+
+    document.getElementById("nb-output").innerHTML = `
+      <div class="grid-3">
+        <div class="metric-card"><div class="m-label">Predicted Class</div><div class="m-val" style="color:var(--green)">${res.predicted.toUpperCase()}</div><div class="m-sub">${useLaplace ? "Laplace (+1) ON" : "No Laplace (raw counts)"}</div></div>
+        <div class="metric-card"><div class="m-label">P(Yes)</div><div class="m-val">${(res.classes.yes.posterior * 100).toFixed(1)}%</div><div class="m-sub">L = ${res.classes.yes.likelihood.toFixed(4)}</div></div>
+        <div class="metric-card"><div class="m-label">P(No)</div><div class="m-val" style="color:var(--purple)">${(res.classes.no.posterior * 100).toFixed(1)}%</div><div class="m-sub">L = ${res.classes.no.likelihood.toFixed(4)}</div></div>
+      </div>
+      <div class="step-box">${lines}</div>
+    `;
+  }
+
+  updateKNNLab() {
+    const q = [Number(document.getElementById("knn-q-age").value), Number(document.getElementById("knn-q-inc").value)];
+    const a = [Number(document.getElementById("knn-a-age").value), Number(document.getElementById("knn-a-inc").value)];
+    const b = [Number(document.getElementById("knn-b-age").value), Number(document.getElementById("knn-b-inc").value)];
+
+    const rawA = DataMiningEngine.euclideanDistance(q, a);
+    const rawB = DataMiningEngine.euclideanDistance(q, b);
+    const qn = [DataMiningEngine.minMaxScale(q[0], 20, 70), DataMiningEngine.minMaxScale(q[1], 20000, 100000)];
+    const an = [DataMiningEngine.minMaxScale(a[0], 20, 70), DataMiningEngine.minMaxScale(a[1], 20000, 100000)];
+    const bn = [DataMiningEngine.minMaxScale(b[0], 20, 70), DataMiningEngine.minMaxScale(b[1], 20000, 100000)];
+    const normA = DataMiningEngine.euclideanDistance(qn, an);
+    const normB = DataMiningEngine.euclideanDistance(qn, bn);
+
+    document.getElementById("knn-output").textContent =
+      `RAW Euclidean:\n  d(Query, A) = ${rawA.toFixed(2)}\n  d(Query, B) = ${rawB.toFixed(2)}  → Nearest: ${rawA < rawB ? "A" : "B"}\n\n` +
+      `MIN-MAX Normalized (Age 20–70, Inc 20k–100k):\n` +
+      `  Query=(${qn[0].toFixed(2)}, ${qn[1].toFixed(4)})  A=(${an[0].toFixed(2)}, ${an[1].toFixed(4)})  B=(${bn[0].toFixed(2)}, ${bn[1].toFixed(4)})\n` +
+      `  d_norm(A) = ${normA.toFixed(3)}  |  d_norm(B) = ${normB.toFixed(3)}  → Nearest: ${normA < normB ? "A" : "B"}`;
+  }
+
+  updateNestedCVLab() {
+    const grids = document.getElementById("ncv-grid").value.split(",").map(x => Number(x.trim()) || 1);
+    const kIn = Number(document.getElementById("ncv-in").value) || 5;
+    const kOut = Number(document.getElementById("ncv-out").value) || 10;
+    const r = DataMiningEngine.computeNestedCVFits(grids, kIn, kOut);
+    document.getElementById("ncv-output").textContent =
+      `Combinations = ${grids.join(" × ")} = ${r.combos}\n` +
+      `Per outer fold = ${r.combos} × ${r.kIn} = ${r.perOuterFold} (+1 refit)\n` +
+      `Total fits = ${r.totalInnerFits} inner fits (+${r.refits} refits = ${r.totalWithRefits})`;
+  }
+
+  updateTTestLab() {
+    const dBar = document.getElementById("tt-dbar").value;
+    const s = document.getElementById("tt-s").value;
+    const k = document.getElementById("tt-k").value;
+    const r = DataMiningEngine.computePairedTTest(dBar, s, k, 2.262);
+    document.getElementById("tt-output").textContent =
+      `SE = ${r.stdDiff} / √${r.folds} = ${r.se.toFixed(3)}\n` +
+      `t  = ${r.meanDiff} / ${r.se.toFixed(3)} = ${r.tStat.toFixed(2)} (df=${r.df}, crit=${r.criticalT})\n` +
+      `Verdict: ${r.verdict}`;
+  }
+
+  updateKMeansLab() {
+    const preset = this.kmPresets[this.kmPresetKey];
+    const res = DataMiningEngine.runKMeans2D(preset.points, preset.centroids);
+
+    // Build SVG scatter plot
+    const w = 380, h = 250, pad = 34;
+    const xs = preset.points.map(p => p.x);
+    const ys = preset.points.map(p => p.y);
+    const maxX = Math.max(...xs) + 1.5;
+    const maxY = Math.max(...ys) + 1.5;
+    const sx = x => pad + (x / maxX) * (w - pad * 1.6);
+    const sy = y => h - pad - (y / maxY) * (h - pad * 1.6);
+
+    const colors = { 1: "#69e0ed", 2: "#a99cff" };
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="240" role="img" aria-label="k-Means 2D scatter plot">`;
+    svg += `<line x1="${pad}" y1="${h - pad}" x2="${w - 15}" y2="${h - pad}" stroke="#334766" stroke-width="1.5"/>`;
+    svg += `<line x1="${pad}" y1="${h - pad}" x2="${pad}" y2="15" stroke="#334766" stroke-width="1.5"/>`;
+
+    res.finalAssignments.forEach(pt => {
+      const cx = sx(pt.x), cy = sy(pt.y);
+      svg += `<circle cx="${cx}" cy="${cy}" r="6" fill="${colors[pt.cluster]}" />`;
+      svg += `<text x="${cx + 9}" y="${cy + 4}" fill="#edf3ff" font-size="11" font-family="Consolas,monospace">${pt.id}(${pt.x},${pt.y})</text>`;
+    });
+    res.finalCentroids.forEach(c => {
+      const cx = sx(c.x), cy = sy(c.y);
+      svg += `<rect x="${cx - 5}" y="${cy - 5}" width="10" height="10" fill="none" stroke="#edc27a" stroke-width="2.2" transform="rotate(45 ${cx} ${cy})"/>`;
+      svg += `<text x="${cx - 18}" y="${cy - 10}" fill="#edc27a" font-size="10" font-family="Consolas,monospace">C${c.cluster}(${c.x.toFixed(2)},${c.y.toFixed(2)})</text>`;
+    });
+    svg += `</svg>`;
+    document.getElementById("km-svg").innerHTML = svg;
+
+    let log = "";
+    res.iterations.forEach(it => {
+      log += `--- Iteration ${it.iteration} ---\n`;
+      log += `Start centroids: C1(${it.startCentroids[0].x.toFixed(2)}, ${it.startCentroids[0].y.toFixed(2)}), C2(${it.startCentroids[1].x.toFixed(2)}, ${it.startCentroids[1].y.toFixed(2)})\n`;
+      it.assignments.forEach(a => {
+        log += `  ${a.id}(${a.x},${a.y}): d1=${a.distances[0].toFixed(2)}, d2=${a.distances[1].toFixed(2)} → Cluster ${a.cluster}\n`;
+      });
+      log += `New centroids: C1(${it.newCentroids[0].x.toFixed(2)}, ${it.newCentroids[0].y.toFixed(2)}) {${(it.newCentroids[0].members || []).join(",")}} | C2(${it.newCentroids[1].x.toFixed(2)}, ${it.newCentroids[1].y.toFixed(2)}) {${(it.newCentroids[1].members || []).join(",")}}\n\n`;
+    });
+    log += `Converged: ${res.converged ? "YES (assignments stopped changing)" : "NO"}\n`;
+    log += `Silhouette Scores (avg = ${res.avgSilhouette.toFixed(2)}):\n`;
+    res.silhouettes.forEach(s => {
+      log += `  ${s.id} (C${s.cluster}): a=${s.a.toFixed(2)}, b=${s.b.toFixed(2)} → s = ${s.s.toFixed(2)}\n`;
+    });
+    document.getElementById("km-output").textContent = log;
+  }
+
+  updateHierarchicalLab() {
+    const nums = document.getElementById("hc-input").value
+      .split(",")
+      .map(s => Number(s.trim()))
+      .filter(n => Number.isFinite(n));
+    const letters = "abcdefghijklmnopqrstuvwxyz";
+    const pts = nums.map((v, i) => ({ id: `${letters[i] || "p" + i}=${v}`, value: v }));
+    if (pts.length < 2) {
+      document.getElementById("hc-output").innerHTML = `<p class="muted">Enter at least 2 numbers separated by commas.</p>`;
+      return;
+    }
+    const single = DataMiningEngine.runHierarchical1D(pts, "single");
+    const complete = DataMiningEngine.runHierarchical1D(pts, "complete");
+
+    const fmt = (title, res, note) => {
+      const rows = res.steps.map(s => `  Step ${s.step}: ${s.left} + ${s.right} → ${s.merged}  (height = ${s.height})`).join("\n");
+      const cut2 = res.twoClusters.map(c => `{${c.join(", ")}}`).join("  and  ");
+      return `<div class="step-box"><strong>${title}</strong>\n${rows}\nCut into 2 clusters: ${cut2}\nNote: ${note}</div>`;
+    };
+
+    document.getElementById("hc-output").innerHTML =
+      fmt("SINGLE Linkage (Closest Pair / Min)", single, "Tends to absorb points one-by-one (chaining effect).") +
+      fmt("COMPLETE Linkage (Farthest Pair / Max)", complete, "Produces compact, more balanced groups.");
+  }
+
+  // ---- REFERENCE TABLES & SCRATCHPAD ----
+  renderReferenceTables() {
+    document.getElementById("ref-formulas-body").innerHTML = ICT324_DATA.formulas.map(f =>
+      `<tr class="ref-row"><td><span class="tag cyan">${f.day}</span></td><td><strong>${f.name}</strong></td><td><code>${f.formula}</code></td><td class="muted">${f.note}</td></tr>`
+    ).join("");
+
+    document.getElementById("ref-algo-body").innerHTML = ICT324_DATA.algorithms.map(a =>
+      `<tr class="ref-row"><td><strong>${a.name}</strong></td><td>${a.type}</td><td>${a.needsScale}</td><td>${a.handlesCat}</td><td>${a.strengths}</td><td class="muted">${a.weaknesses}</td></tr>`
+    ).join("");
+
+    document.getElementById("ref-ops-body").innerHTML = ICT324_DATA.operators.map(o =>
+      `<tr class="ref-row"><td><span class="tag purple">${o.day}</span></td><td>${o.tool}</td><td><strong>${o.operator}</strong></td><td><code>${o.setting}</code></td><td class="muted">${o.purpose}</td></tr>`
+    ).join("");
+
+    document.getElementById("ref-search")?.addEventListener("input", e => {
+      SmartSearch.filterTableRows(e.target.value, ".ref-row");
+    });
+  }
+
+  initScratchpad() {
+    const canvas = document.getElementById("scratchpad-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    let mode = "pen";
+
+    const getPos = e => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+    };
+
+    const start = e => {
+      drawing = true;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    };
+    const move = e => {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (mode === "eraser") {
+        ctx.strokeStyle = "#070d18";
+        ctx.lineWidth = 18;
+      } else if (mode === "amber") {
+        ctx.strokeStyle = "rgba(237, 194, 122, 0.55)";
+        ctx.lineWidth = 10;
+      } else {
+        ctx.strokeStyle = "#69e0ed";
+        ctx.lineWidth = 2.4;
+      }
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+    const stop = () => { drawing = false; };
+
+    canvas.addEventListener("mousedown", start);
+    canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", stop);
+    canvas.addEventListener("touchstart", start, { passive: false });
+    canvas.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("touchend", stop);
+
+    const setMode = (m, activeId) => {
+      mode = m;
+      ["pad-pen", "pad-amber", "pad-eraser"].forEach(id => {
+        document.getElementById(id)?.classList.toggle("active", id === activeId);
+      });
+    };
+    document.getElementById("pad-pen")?.addEventListener("click", () => setMode("pen", "pad-pen"));
+    document.getElementById("pad-amber")?.addEventListener("click", () => setMode("amber", "pad-amber"));
+    document.getElementById("pad-eraser")?.addEventListener("click", () => setMode("eraser", "pad-eraser"));
+    document.getElementById("pad-clear")?.addEventListener("click", () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+  }
+
+  // ---- ACTIVE RECALL QUIZ ----
+  syncQuizFilterButtons() {
+    document.querySelectorAll("[data-qday]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.qday === this.activeQuizDay);
+    });
+  }
+
+  renderQuiz() {
+    document.querySelectorAll("[data-qday]").forEach(btn => {
+      if (!btn.dataset.bound) {
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          this.activeQuizDay = btn.dataset.qday;
+          this.syncQuizFilterButtons();
+          this.renderQuiz();
+        });
+      }
+    });
+
+    const searchInput = document.getElementById("quiz-search");
+    if (searchInput && !searchInput.dataset.bound) {
+      searchInput.dataset.bound = "1";
+      searchInput.addEventListener("input", () => this.renderQuiz());
+    }
+
+    const query = searchInput ? searchInput.value : "";
+    let list = ICT324_DATA.quiz.filter(q => {
+      if (this.activeQuizDay === "ALL") return true;
+      if (this.activeQuizDay === "REVISIT") return Boolean(this.progress.quizState[q.id]?.revisit);
+      return q.day === this.activeQuizDay;
+    });
+    list = SmartSearch.filter(query, list, q => `${q.day} ${q.topic} ${q.slideRef} ${q.question} ${q.options.join(" ")}`);
+
+    const container = document.getElementById("quiz-container");
+    if (!container) return;
+    if (list.length === 0) {
+      container.innerHTML = `<div class="panel"><p class="muted" style="text-align:center">No matching questions in this filter.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = "";
+    list.forEach((q, idx) => {
+      const st = this.progress.quizState[q.id] || {};
+      const card = document.createElement("article");
+      card.className = `quiz-card ${st.revisit ? "revisit" : ""} ${st.mastered ? "mastered" : ""}`;
+
+      const statusTag = st.mastered
+        ? `<span class="tag green">Mastered ✓</span>`
+        : st.revisit
+          ? `<span class="tag amber">Revisit</span>`
+          : `<span class="tag">Unseen</span>`;
+
+      card.innerHTML = `
+        <div class="quiz-meta">
+          <div>
+            <span class="tag cyan">${q.day}</span>
+            <span class="tag purple">${q.topic}</span>
+            <span class="tag">${q.slideRef}</span>
+          </div>
+          <div style="display:flex;gap:.4rem;align-items:center">
+            ${statusTag}
+            <button type="button" class="small revisit-btn">${st.revisit ? "★ In Revisit" : "☆ Flag Revisit"}</button>
+            <button type="button" class="small hint-btn">Show Hint</button>
+          </div>
+        </div>
+        <div class="quiz-q">${idx + 1}. ${q.question}</div>
+        <div class="options-wrap">
+          ${q.options.map((opt, oi) => `<button type="button" class="option-btn" data-opt="${oi}"><strong>${String.fromCharCode(65 + oi)}.</strong> ${opt}</button>`).join("")}
+        </div>
+        <div class="hint-box" hidden><strong>Hint:</strong> ${q.hint}</div>
+        <div class="explain-box" hidden></div>
+      `;
+
+      const hintBox = card.querySelector(".hint-box");
+      const explainBox = card.querySelector(".explain-box");
+      let usedHint = false;
+
+      card.querySelector(".hint-btn").addEventListener("click", () => {
+        hintBox.hidden = !hintBox.hidden;
+        usedHint = true;
+      });
+
+      card.querySelector(".revisit-btn").addEventListener("click", () => {
+        const cur = this.progress.quizState[q.id] || {};
+        cur.revisit = !cur.revisit;
+        this.progress.quizState[q.id] = cur;
+        this.saveProgress();
+        this.renderQuiz();
+      });
+
+      card.querySelectorAll(".option-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const picked = Number(btn.dataset.opt);
+          const correct = picked === q.correctIndex;
+          card.querySelectorAll(".option-btn").forEach((ob, oi) => {
+            ob.classList.remove("good", "bad");
+            if (oi === q.correctIndex) ob.classList.add("good");
+            else if (oi === picked && !correct) ob.classList.add("bad");
+          });
+          explainBox.hidden = false;
+          explainBox.className = `explain-box ${correct ? "ok" : "err"}`;
+          explainBox.innerHTML = `<strong>${correct ? "Correct!" : "Not quite."}</strong> ${q.explanation}`;
+
+          const cur = this.progress.quizState[q.id] || {};
+          if (correct && !usedHint) {
+            cur.mastered = true;
+            cur.revisit = false;
+          } else if (!correct) {
+            cur.revisit = true;
+          }
+          this.progress.quizState[q.id] = cur;
+          this.saveProgress();
+        });
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  printWorksheet(includeAnswers) {
+    const area = document.getElementById("print-area");
+    if (!area) return;
+    const title = includeAnswers ? "ICT 324 Data Mining — Worked Answer Key (Days 09–13)" : "ICT 324 Data Mining — Practice Worksheet (Days 09–13)";
+    area.innerHTML = `<h1>${title}</h1>` + ICT324_DATA.quiz.map((q, i) => `
+      <div class="print-q">
+        <div><strong>Q${i + 1} [${q.day} · ${q.topic} · ${q.slideRef}]</strong></div>
+        <p>${q.question}</p>
+        <ol type="A">${q.options.map(o => `<li>${o}</li>`).join("")}</ol>
+        ${includeAnswers
+          ? `<p><strong>Answer: ${String.fromCharCode(65 + q.correctIndex)}.</strong> ${q.explanation}</p>`
+          : `<div class="work-box"></div>`}
+      </div>
+    `).join("");
+    window.print();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  window.dataQuestApp = new DataQuestApp();
+  window.dataQuestApp.init();
+});

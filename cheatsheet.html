@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ICT 324 Data Mining Exam Cheat Sheet (1x A4 Front Only)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 4.5mm 5mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: 7.35pt;
+      line-height: 1.22;
+      color: #111;
+      background: #fff;
+      width: 200mm;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.4pt solid #111;
+      padding-bottom: 1.5px;
+      margin-bottom: 2.5px;
+    }
+    .header h1 {
+      font-size: 9.2pt;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .status-badge {
+      font-size: 6.2pt;
+      font-weight: 700;
+      border: 0.75pt solid #111;
+      padding: 1px 3.5px;
+      background: #ededed;
+    }
+    .strip {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 4px;
+      border: 0.7pt solid #222;
+      background: #f4f4f4;
+      padding: 2px 4px;
+      margin-bottom: 2.5px;
+      font-size: 6.55pt;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.02fr 1.06fr;
+      gap: 3.5px;
+      align-items: start;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+    .box {
+      border: 0.7pt solid #333;
+      border-radius: 2px;
+      padding: 2.2px 3.8px;
+      break-inside: avoid;
+    }
+    .box h2 {
+      font-size: 7pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: #e5e5e5;
+      border-bottom: 0.7pt solid #333;
+      margin: -2.2px -3.8px 2px -3.8px;
+      padding: 1px 3.8px;
+      letter-spacing: 0.02em;
+    }
+    .box h3 {
+      font-size: 6.75pt;
+      font-weight: 750;
+      margin-top: 2px;
+      border-bottom: 0.4pt dotted #888;
+    }
+    p, li { margin-bottom: 1px; }
+    ul { padding-left: 8.5px; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 6.95pt;
+      background: #f1f1f1;
+      padding: 0 1px;
+      border-radius: 1px;
+    }
+    .formula {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 6.95pt;
+      background: #f6f6f6;
+      border-left: 1.6pt solid #222;
+      padding: 1.5px 3px;
+      margin: 1.8px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.8px 0;
+      font-size: 6.7pt;
+    }
+    th, td {
+      border: 0.45pt solid #666;
+      padding: 1px 2.2px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #ececec; font-weight: 700; }
+    .trap {
+      background: #f2f2f2;
+      border: 0.5pt dashed #333;
+      padding: 1.2px 3px;
+      margin-top: 1.5px;
+      font-size: 6.35pt;
+    }
+    .print-bar {
+      margin: 6px auto;
+      text-align: center;
+      font-size: 9pt;
+    }
+    .print-bar button {
+      padding: 4px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media print {
+      .print-bar { display: none; }
+      body { width: 100%; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button onclick="window.print()">Print / Save as A4 PDF (1 Page Front-Only)</button>
+    <a href="index.html" style="margin-left:10px">← Back to DataQuest Study Hub</a>
+  </div>
+
+  <div class="header">
+    <h1>ICT 324 · DATA MINING FINAL EXAM CHEAT SHEET (DAYS 09–13)</h1>
+    <span class="status-badge">1× A4 FRONT ONLY · RSU</span>
+  </div>
+
+  <div class="strip">
+    <div><strong>4 Tasks:</strong> <b>Classification</b>=supervised category (fraud/no) · <b>Regression</b>=supervised number (bill) · <b>Clustering</b>=unsupervised groups · <b>ARM</b>=unsupervised baskets/co-occurrence.</div>
+    <div><strong>Golden Rules:</strong> Beat majority baseline · Never score on train · Scale before k-NN/k-Means/SVM/DBSCAN · All prep <b>INSIDE</b> CV folds!</div>
+  </div>
+
+  <div class="grid">
+    <!-- COLUMN 1: DAY 09 + DAY 10 EVALUATION -->
+    <div class="col">
+      <div class="box">
+        <h2>Day 09 · CRISP-DM &amp; Segmentation</h2>
+        <p><strong>CRISP-DM:</strong> Business → Data Understanding → Data Prep (<b>ABT</b>: 1 row = Unit of Analysis, cols = Features) → Modeling → Evaluation → Deployment.</p>
+        <h3>Segmentation Mixture Model</h3>
+        <ul>
+          <li><b>Geo</b> (location) &amp; <b>Demo</b> (age/gender): easy-to-use / <i>actionable</i>, but meaningless alone.</li>
+          <li><b>Psycho</b> (values) &amp; <b>Behavioral</b> (top spender): deep / <i>meaningful</i>, hard to apply alone.</li>
+          <li><b>Mix:</b> Psycho×Behavioral first (meaningful) → overlay Geo×Demo (actionable).</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h2>Day 09 · RFM Analysis &amp; Turbo Prep</h2>
+        <p><b>Quintiles:</b> Sort data, split into 5 equal 20% bins (ties may make bins unequal). Fewer Recency days = BETTER → reverse via <code>(6 − R)</code> so 5 = best.</p>
+        <div class="formula">RFM_score = (6 - [Recency]) * 100 + [Frequency] * 10 + [Monetary]</div>
+        <p><b>Turbo Prep 4 Steps:</b> (1) Load → (2) Generate <code>total_price = [amount]*[single_price]</code>, <code>Recency = date_diff([date], date_parse("12/1/2008"))/1000/3600/24</code>, <b>Pivot</b> by <code>customer_id</code> (<code>min(Recency)</code>, <code>count(customer_id)</code>, <code>sum(total_price)</code>), Rename → (3) <b>Discretize</b> 5 equal bins, Replace <code>range</code>→blank, Change Type→number, Generate <code>RFM_score</code> → (4) Deploy.</p>
+        <table>
+          <thead><tr><th>Segment</th><th>Rule (Top→Bottom)</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><b>Champion</b></td><td>R≥4, F≥4, M≥4 (555)</td><td>Reward, early access, VIP</td></tr>
+            <tr><td><b>Loyal</b></td><td>F≥4 (x5x)</td><td>Loyalty program, upsell</td></tr>
+            <tr><td><b>Big Spender</b></td><td>M≥4 (xx5, Whale)</td><td>Premium recs, upsell</td></tr>
+            <tr><td><b>At Risk</b></td><td>R≤2, F≥3</td><td>Win-back offer</td></tr>
+            <tr><td><b>Lost</b></td><td>R≤2, F≤2 (111)</td><td>Cheap reactivate / ignore</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <h2>Day 10 · Evaluation, Confusion Matrix &amp; ROC</h2>
+        <p><b>Diabetes Data:</b> 768 rows (268 pos 35%, 500 neg 65%). 0s in Glucose/BP/Skin/Insulin(374)/BMI = hidden missing! <b>Lazy Baseline:</b> always "neg" → <code>500/768 = 65.1%</code> Acc, <code>0%</code> Recall.</p>
+        <p><b>Validation:</b> 10-fold <b>Stratified CV</b> (seed 1992) → <code>mean ± std</code>. Deep trees overfit (100% train, drops on unseen).</p>
+        <table>
+          <thead><tr><th></th><th>Actual +</th><th>Actual −</th><th>Cost Rule</th></tr></thead>
+          <tbody>
+            <tr><td><b>Pred +</b></td><td><b>TP</b> (caught)</td><td><b>FP</b> (false alarm)</td><td>Spam: FP hurts → <b>Precision</b></td></tr>
+            <tr><td><b>Pred −</b></td><td><b>FN</b> (MISSED)</td><td><b>TN</b> (cleared)</td><td>Disease: FN hurts → <b>Recall</b></td></tr>
+          </tbody>
+        </table>
+        <div class="formula">
+          Acc = (TP+TN)/N &nbsp;|&nbsp; P = TP/(TP+FP) &nbsp;|&nbsp; R = TPR = TP/(TP+FN)<br>
+          F1 = 2·P·R/(P+R) | FPR = FP/(FP+TN) | Neg: P-=TN/(TN+FN), R-=TN/(TN+FP)
+        </div>
+        <p><b>Ex (Slide 18):</b> TP=24, FN=16, FP=12, TN=148 (N=200) → Acc=86%, P=24/36=66.7%, R=24/40=60%, F1=63.2%.</p>
+        <p><b>Lift Chart:</b> Sort by score desc → top k%: <code>Gain = found / total_pos</code>; <code>Lift = Gain / k%</code> (e.g. top 20% finds 46% → Lift = <b>2.3×</b>).</p>
+        <p><b>ROC &amp; AUC:</b> TPR vs FPR across all thresholds. 0.5=coin flip, 0.7=fair, 0.8=good, 0.9+=excellent. AUC = P(random pos scores &gt; random neg).</p>
+      </div>
+    </div>
+
+    <!-- COLUMN 2: DAY 10 & 11 HAND COMPUTATIONS -->
+    <div class="col">
+      <div class="box">
+        <h2>Day 10/11 · Decision Tree (Entropy &amp; Gain)</h2>
+        <div class="formula">
+          H(D) = −Σ p_i · log₂(p_i) &nbsp;&nbsp;(pure=0 bits, 50/50=1 bit)<br>
+          Info_A(D) = Σ (|D_j|/|D|) · H(D_j) &nbsp;|&nbsp; Gain(A) = H(D) − Info_A(D)
+        </div>
+        <p><b>Fast Entropy Lookup (bits):</b> <code>[k,0]=0</code> · <code>[a,a]=1.000</code> · <code>[2,3]=0.971</code> · <code>[9,5]=0.940</code> · <code>[2,1]=[4,2]=0.918</code> · <code>[3,1]=[6,2]=0.811</code> · <code>[3,4]=0.985</code> · <code>[6,1]=0.592</code>.</p>
+        <h3>Worked Template (Weather / Buys Computer, 9Y / 5N)</h3>
+        <ul>
+          <li>Drop ID (<code>RID</code>)! Parent <code>H(9,5) = 0.940</code>.</li>
+          <li><b>Age / Outlook:</b> <code>[2,3]→0.971</code>, <code>[4,0]→0</code>, <code>[3,2]→0.971</code>.<br>
+              <code>Info = (5/14)(0.971) + 0 + (5/14)(0.971) = 0.694</code> → <b>Gain = 0.246</b> (ROOT!).</li>
+          <li>Compare: Humidity/Student=<code>0.152</code>, Windy/Credit=<code>0.048</code>, Temp/Income=<code>0.029</code>.</li>
+          <li><code>age=31..40 [4,0]</code> → pure leaf <b>Yes</b>.</li>
+          <li><code>age≤30 [2,3] (H=0.971)</code> → split on <code>student</code>: no<code>[0,3]</code>, yes<code>[2,0]</code> → Gain=<code>0.971</code> (pure!).</li>
+          <li><code>age&gt;40 [3,2] (H=0.971)</code> → split on <code>credit</code>: fair<code>[3,0]</code>, exc<code>[0,2]</code> → Gain=<code>0.971</code> (pure!).</li>
+          <li><b>Tree → Rules:</b> 1 root-to-leaf path = 1 IF-THEN rule (always possible; reverse not always!).</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h2>Day 10/11 · Naïve Bayes (+ Laplace Smoothing)</h2>
+        <div class="formula">
+          P(c|x) ∝ P(c) · Π P(x_i | c) &nbsp;→&nbsp; Normalize: P(Y) = L_Y / (L_Y + L_N)<br>
+          Laplace (+1): P(v | c) = (count(v, c) + 1) / (count(c) + V_attr)
+        </div>
+        <p><b>Why Laplace?</b> Unseen combo (e.g. Overcast|No=0) wipes out entire product to 0. Add +1 to EVERY attribute-value count, add <code>V_attr</code> (# distinct values of that attr) to class denom. <b>Priors stay 9/14 &amp; 5/14!</b></p>
+        <p><b>Weather/Computer Denoms (Y=9, N=5):</b> 3-val attr → Y:<code>9+3=12</code>, N:<code>5+3=8</code>. 2-val attr → Y:<code>9+2=11</code>, N:<code>5+2=7</code>.</p>
+        <p><b>Day 11 Case #1 (sunny, cool, normal, false):</b><br>
+           <code>L_Y = (4/12)(4/12)(7/11)(7/11)(9/14) = 0.0289</code><br>
+           <code>L_N = (3/8)(2/8)(2/7)(3/7)(5/14) = 0.0041</code><br>
+           <code>P(Y) = 0.0289/(0.0289+0.0041) = 0.88</code> → Predict <b>Yes</b>.</p>
+        <p><b>Buys Computer (&le;30, med, yes, fair):</b> <code>L_Y=0.0271, L_N=0.0082</code> → <b>Yes (0.77)</b>.</p>
+      </div>
+
+      <div class="box">
+        <h2>Day 10 · k-NN &amp; Normalization</h2>
+        <div class="formula">
+          d(x,y) = √(Σ (x_i − y_i)²) &nbsp;|&nbsp; Min-Max: x' = (x − min)/(max − min)
+        </div>
+        <ul>
+          <li>Lazy learner (no training); odd <code>k</code> (5, 9, 15); <code>k=1</code> memorizes noise.</li>
+          <li><b>Why Scale?</b> Query(30, 40k) vs A(31, 52k) &amp; B(60, 41k): Raw dist picks B (1000.5 vs 12000) because Income swamps Age! Min-Max (20–70, 20k–100k) → A(0.151) beats B(0.600).</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h2>Classifier Comparison (Day 10 Slide 36)</h2>
+        <table>
+          <thead><tr><th>Model</th><th>Explain</th><th>Scale?</th><th>Cat?</th><th>Main Risk</th></tr></thead>
+          <tbody>
+            <tr><td><b>D. Tree</b></td><td>High</td><td>No</td><td>Yes</td><td>Overfitting</td></tr>
+            <tr><td><b>N. Bayes</b></td><td>Med</td><td>No</td><td>Yes</td><td>Correlated cols</td></tr>
+            <tr><td><b>k-NN</b></td><td>Low</td><td><b>YES</b></td><td>Encode</td><td>Scale, slow big N</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COLUMN 3: DAY 12 + DAY 13 -->
+    <div class="col">
+      <div class="box">
+        <h2>Day 12 · Leakage, Nested CV &amp; Imbalance</h2>
+        <p><b>3 Ways Scores Lie:</b> (1) <b>Leakage</b> (scale/impute/SMOTE/select features on ALL rows before CV—invented 76.7% on pure noise vs 46.7% honest!), (2) Tuning on test set, (3) Accuracy on imbalanced data / 1% noise gap.</p>
+        <p><b>AI Studio Leak-Safe:</b> Put <code>Normalize</code> <b>INSIDE</b> CV Training side → wire <code>pre</code> + Learner <code>mod</code> into <code>Group Models</code> → <code>Apply Model</code> on Testing side.</p>
+        <div class="formula">
+          Nested CV Fits = Grid_Combos × k_inner × k_outer (+ k_outer refits)<br>
+          Ex: 3×3=9 combos × 5 inner × 10 outer = 450 fits (+10 refits)
+        </div>
+        <h3>4 Imbalance Tools + Feature Selection + t-Test</h3>
+        <div class="formula">
+          Class Weight: w(c) = n / (2 × count(c)) &nbsp;[pos: 768/536=1.433, neg: 0.768]<br>
+          SMOTE (in train fold!): new = a + λ·(b − a) &nbsp;[λ∈[0,1]]<br>
+          Cost Threshold: thr = cost(FP) / (cost(FP) + cost(FN)) &nbsp;[1/(1+5)=0.167]<br>
+          Paired t-Test (10 folds): t = d̄ / (s / √k), df=9, crit=2.262
+        </div>
+        <ul>
+          <li><b>Class weights / lower threshold:</b> Recall ↑, Precision ↓, <b>AUC unchanged</b>.</li>
+          <li><b>Feature Selection (inside CV!):</b> <b>Filter</b> (ANOVA F, chi², gain) · <b>Wrapper</b> (fwd/bwd) · <b>Embedded</b> (L1, tree). Importance ≠ cause.</li>
+          <li><b>Paired t-Test:</b> <code>|t| &lt; 2.262</code> (e.g. 1.20) → <b>"comparable"</b>, NOT better!</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h2>Day 13 · k-Means &amp; Silhouette</h2>
+        <p><b>k-Means Loop:</b> Pick k centroids → Assign each pt to nearest (Euclidean) → Move centroids to cluster mean → Repeat until unchanged (converged).</p>
+        <p><b>Worksheet Part A:</b> A(3,2), B(3,3), C(5,4), D(7,8), E(9,9), start A &amp; C → Iter1: {A,B} &amp; {C,D,E} → New C1(3,2.5), C2(7,7) → C moves to C1 (2.50&lt;3.61) → Final: <b>{A,B,C}</b>(3.67,3) &amp; <b>{D,E}</b>(8,8.5).</p>
+        <div class="formula">
+          Silhouette: s(i) = (b − a) / max(a, b) &nbsp;&nbsp;Range: [−1, +1]<br>
+          a = avg dist to own cluster | b = avg dist to NEAREST other cluster
+        </div>
+        <p><code>+1</code>=great · <code>0</code>=border · <code>&lt;0</code>=<b>misplaced</b> (closer to other cluster). Never compare Silhouette across raw vs scaled (0.396 raw ignores Frequency std 2.2 vs Monetary 752!).</p>
+      </div>
+
+      <div class="box">
+        <h2>Day 13 · Hierarchical, DBSCAN &amp; Evaluation</h2>
+        <ul>
+          <li><b>Hierarchical (Bottom-Up):</b> Merge closest pair → <b>Dendrogram</b> → cut across long vertical lines for k clusters.</li>
+          <li><b>Linkages:</b> <b>Single</b> (min → <i>chaining effect!</i>) · <b>Complete</b> (max → <i>compact, balanced</i>) · <b>Average</b> (all pairs) · <b>Centroid</b> · <b>Ward</b> (least spread/variance).</li>
+          <li><b>Worksheet Part B (1,2,4,8,13):</b> Single merges 1,2,4,5 → <code>{a,b,c,d}</code> &amp; <code>{e}</code> (chain). Complete merges 1,3,5,12 → <code>{a,b,c}</code> &amp; <code>{d,e}</code>.</li>
+          <li><b>DBSCAN:</b> Core pt = ≥<code>min_samples</code> within <code>eps</code>; lonely = <b>noise</b>. Best for banana shapes &amp; outliers (no k); fails on gapless RFM cloud.</li>
+        </ul>
+        <table>
+          <thead><tr><th>Algo</th><th>Needs k?</th><th>Shape</th><th>Outliers</th><th>Scale?</th><th>Size</th></tr></thead>
+          <tbody>
+            <tr><td><b>k-Means</b></td><td>Yes</td><td>Round</td><td>Distort</td><td><b>Yes</b></td><td>100k+</td></tr>
+            <tr><td><b>Hier.(Ward)</b></td><td>No (cut)</td><td>Roundish</td><td>Distort</td><td><b>Yes</b></td><td>&lt;5k</td></tr>
+            <tr><td><b>DBSCAN</b></td><td>No (eps)</td><td><b>Any</b></td><td><b>Noise</b></td><td><b>Yes</b></td><td>Med</td></tr>
+          </tbody>
+        </table>
+        <div class="trap"><b>Cluster Eval:</b> Internal (Silhouette ↑, Inertia ↓, Davies-Bouldin ↓) · External (ARI, Purity, NMI) · <b>4 Business Checks (KEY): Distinct · Stable · Actionable · Sizeable.</b></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

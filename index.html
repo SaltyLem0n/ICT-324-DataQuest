@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ICT 324 Data Mining Exam Prep Study Hub (Days 09-13): interactive micro-lessons, step-by-step calculation labs, searchable formulas & AI Studio operators, active recall quiz, and printable A4 cheat sheet.">
+  <title>ICT 324 · Data Mining Exam Study Hub | DataQuest</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="smart-search.js" defer></script>
+  <script src="dm-math.js" defer></script>
+  <script src="study-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand-group">
+        <a class="brand" href="#top" id="brand-home">DATA<span>QUEST</span></a>
+        <span class="brand-sub" data-i18n="brandSub">ICT 324 · Data Mining Exam Prep</span>
+      </div>
+      <div class="top-links">
+        <button id="dash-btn" type="button" class="small" data-i18n="dashBtn">Dashboard</button>
+        <button id="back-btn" type="button" class="small" data-i18n="backBtn">← Back</button>
+        <button id="lang-toggle" type="button" class="small">TH / EN</button>
+        <a class="button small" href="cheatsheet.html" target="_blank" rel="noopener">Cheat Sheet HTML</a>
+        <a class="button small primary" href="ICT324_A4_CheatSheet.pdf" target="_blank" rel="noopener" data-i18n="cheatBtn">A4 Cheat Sheet PDF ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div>
+        <div class="eyebrow" data-i18n="heroEyebrow">ICT 324 / Days 09–13 · Final Exam Study Hub</div>
+        <h1 data-i18n-html="heroTitle">Master every formula.<br>Practice every algorithm.</h1>
+        <p data-i18n="heroDesc">Interactive study hub for RFM Customer Segmentation, Classification (Decision Tree, Naïve Bayes, k-NN), Trustworthy Evaluation (Leakage, Nested CV, Imbalance, Paired t-Test), and Clustering (k-Means, Hierarchical, DBSCAN).</p>
+        <div class="stats">
+          <span><strong id="stat-lessons">0 / 12</strong> lessons reviewed</span>
+          <span><strong id="stat-mastered">0 / 32</strong> quiz mastered</span>
+          <span><strong id="stat-revisit">0</strong> in revisit list</span>
+          <span><strong>5 Days</strong> + Day 13 Worksheet covered</span>
+        </div>
+      </div>
+      <aside class="hero-note">
+        <div class="eyebrow">Exam Coverage (Dr. Kritsada Sriphaew)</div>
+        <p><strong>Day 09:</strong> CRISP-DM (ABT), Segmentation Mixture, RFM Quintiles &amp; <code>(6−R)</code>.</p>
+        <p><strong>Day 10–11:</strong> Confusion Matrix, Lift, ROC/AUC, Entropy/Gain, Naïve Bayes (+Laplace), k-NN Scaling.</p>
+        <p><strong>Day 12:</strong> Leakage-safe CV, Nested CV Fits, Class Weights, SMOTE, Cost Threshold, Paired t-Test.</p>
+        <p><strong>Day 13:</strong> k-Means, Silhouette, Hierarchical (Single/Complete/Ward), DBSCAN &amp; Business Check.</p>
+      </aside>
+    </section>
+
+    <div class="toolbar">
+      <nav class="tabs" aria-label="Study sections">
+        <button id="tab-lessons" type="button" data-view="lessons" class="active" data-i18n="tabLessons">01 · Micro-Lessons (Days 09–13)</button>
+        <button id="tab-labs" type="button" data-view="labs" data-i18n="tabLabs">02 · Interactive Math Labs</button>
+        <button id="tab-ref" type="button" data-view="ref" data-i18n="tabRef">03 · Formulas, AI Studio &amp; Scratchpad</button>
+        <button id="tab-quiz" type="button" data-view="quiz" data-i18n="tabQuiz">04 · Active Recall &amp; Revisit List</button>
+      </nav>
+      <div class="tools">
+        <button id="print-blank" type="button" class="small" data-i18n="printBlank">Print blank worksheet</button>
+        <button id="print-key" type="button" class="small" data-i18n="printKey">Print worked key</button>
+        <button id="reset-progress" type="button" class="small" data-i18n="resetBtn">Reset progress</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: MICRO-LESSONS -->
+    <section id="view-lessons" class="view">
+      <div class="lesson-layout">
+        <nav id="lesson-nav" class="lesson-nav" aria-label="Course lessons"></nav>
+        <div id="lesson-content"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: INTERACTIVE MATH LABS -->
+    <section id="view-labs" class="view" hidden>
+      <div class="lab-selector" role="tablist">
+        <button type="button" class="lab-tab active" data-lab="rfm">1. RFM Scorer (Day 09)</button>
+        <button type="button" class="lab-tab" data-lab="confusion">2. Confusion, Lift &amp; Imbalance (Day 10/12)</button>
+        <button type="button" class="lab-tab" data-lab="entropy">3. Entropy &amp; Info Gain (Day 10/11)</button>
+        <button type="button" class="lab-tab" data-lab="nb">4. Naïve Bayes + Laplace (Day 10/11)</button>
+        <button type="button" class="lab-tab" data-lab="eval">5. k-NN Scale, Nested CV &amp; t-Test (Day 10/12)</button>
+        <button type="button" class="lab-tab" data-lab="cluster">6. k-Means, Silhouette &amp; Hierarchical (Day 13)</button>
+      </div>
+
+      <!-- LAB 1: RFM -->
+      <div id="lab-rfm" class="lab-pane panel">
+        <div class="eyebrow">Day 09 · Customer Segmentation</div>
+        <h2>RFM 3-Digit Score &amp; Segment Simulator</h2>
+        <p class="muted">Test how Turbo Prep's quintile bins (1–5) convert to <code>RFM_score = (6 - [Recency])*100 + [Frequency]*10 + [Monetary]</code> and map to business actions.</p>
+        <div class="grid-3">
+          <div>
+            <label for="rfm-r">Raw Recency Quintile Bin (1 = most recent, 5 = oldest)</label>
+            <input id="rfm-r" type="number" min="1" max="5" value="1">
+          </div>
+          <div>
+            <label for="rfm-f">Frequency Quintile Bin (1 = rarest, 5 = most frequent)</label>
+            <input id="rfm-f" type="number" min="1" max="5" value="5">
+          </div>
+          <div>
+            <label for="rfm-m">Monetary Quintile Bin (1 = lowest, 5 = highest spend)</label>
+            <input id="rfm-m" type="number" min="1" max="5" value="5">
+          </div>
+        </div>
+        <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <button type="button" class="small" data-rfm-preset="1,5,5">Preset: Champion (555)</button>
+          <button type="button" class="small" data-rfm-preset="4,4,2">Preset: Loyal (242)</button>
+          <button type="button" class="small" data-rfm-preset="4,3,2">Preset: At Risk (232)</button>
+          <button type="button" class="small" data-rfm-preset="5,1,1">Preset: Lost (111)</button>
+        </div>
+        <div id="rfm-output" style="margin-top:1rem"></div>
+      </div>
+
+      <!-- LAB 2: CONFUSION MATRIX, LIFT, CLASS WEIGHTS, SMOTE, COST THRESHOLD -->
+      <div id="lab-confusion" class="lab-pane panel" hidden>
+        <div class="eyebrow">Days 10 &amp; 12 · Classification Evaluation &amp; Imbalance</div>
+        <h2>Confusion Matrix, Lift &amp; Imbalance Toolkit</h2>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem">
+          <button type="button" class="small" data-cm-preset="24,12,16,148">Preset: Day 10 Slide 18 (200 patients)</button>
+          <button type="button" class="small" data-cm-preset="0,0,268,500">Preset: Diabetes Lazy Baseline (768)</button>
+          <button type="button" class="small" data-cm-preset="163,82,105,418">Preset: Diabetes Naïve Bayes (~75.5%)</button>
+        </div>
+        <div class="grid-4">
+          <div><label for="cm-tp">True Positive (TP)</label><input id="cm-tp" type="number" min="0" value="24"></div>
+          <div><label for="cm-fp">False Positive (FP)</label><input id="cm-fp" type="number" min="0" value="12"></div>
+          <div><label for="cm-fn">False Negative (FN)</label><input id="cm-fn" type="number" min="0" value="16"></div>
+          <div><label for="cm-tn">True Negative (TN)</label><input id="cm-tn" type="number" min="0" value="148"></div>
+        </div>
+        <div id="cm-output" style="margin-top:1rem"></div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:1.3rem 0">
+        <h3>Day 12 Imbalance Calculators: Class Weights, Cost Threshold &amp; SMOTE</h3>
+        <div class="grid-3">
+          <div class="metric-card">
+            <div class="m-label">Cost-Based Break-Even Threshold</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem">
+              <div><label for="cost-fp">Cost(FP)</label><input id="cost-fp" type="number" min="0" step="0.5" value="1"></div>
+              <div><label for="cost-fn">Cost(FN)</label><input id="cost-fn" type="number" min="0" step="0.5" value="5"></div>
+            </div>
+            <div id="cost-output" class="step-box"></div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">Balanced Class Weights</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem">
+              <div><label for="cw-pos">Pos Count</label><input id="cw-pos" type="number" min="1" value="268"></div>
+              <div><label for="cw-neg">Neg Count</label><input id="cw-neg" type="number" min="1" value="500"></div>
+            </div>
+            <div id="cw-output" class="step-box"></div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">SMOTE Synthetic Point</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;margin-top:.5rem">
+              <div><label for="sm-a">a (x,y)</label><input id="sm-a" type="text" value="2,4"></div>
+              <div><label for="sm-b">b (x,y)</label><input id="sm-b" type="text" value="4,8"></div>
+              <div><label for="sm-l">λ (0–1)</label><input id="sm-l" type="number" min="0" max="1" step="0.05" value="0.25"></div>
+            </div>
+            <div id="smote-output" class="step-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 3: ENTROPY & INFORMATION GAIN -->
+      <div id="lab-entropy" class="lab-pane panel" hidden>
+        <div class="eyebrow">Days 10 &amp; 11 · Decision Tree Hand Computation</div>
+        <h2>Entropy &amp; Information Gain Calculator</h2>
+        <p class="muted">Enter branches as <code>Name: yes, no</code> (one per line) or load any course slide example.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem">
+          <button type="button" class="small" data-ig-preset="outlook">Day 10: Weather → Outlook (0.247)</button>
+          <button type="button" class="small" data-ig-preset="humidity">Day 10: Weather → Humidity (0.152)</button>
+          <button type="button" class="small" data-ig-preset="age">Day 11: Buys Computer → Age (0.247)</button>
+          <button type="button" class="small" data-ig-preset="age_left_student">Day 11: Age ≤ 30 → Student (0.971)</button>
+          <button type="button" class="small" data-ig-preset="age_right_credit">Day 11: Age &gt; 40 → Credit (0.971)</button>
+        </div>
+        <label for="ig-input">Branch Class Counts (format: <code>BranchName: yesCount, noCount</code>)</label>
+        <textarea id="ig-input" rows="4" style="width:100%;background:#0b1425;color:#edf3ff;border:1px solid #485b78;border-radius:8px;padding:.6rem;font-family:Consolas,monospace">sunny: 2, 3
+overcast: 4, 0
+rainy: 3, 2</textarea>
+        <div id="ig-output" style="margin-top:1rem"></div>
+      </div>
+
+      <!-- LAB 4: NAIVE BAYES + LAPLACE -->
+      <div id="lab-nb" class="lab-pane panel" hidden>
+        <div class="eyebrow">Days 10 &amp; 11 · Probabilistic Classifier</div>
+        <h2>Naïve Bayes (+ Laplace Smoothing) Interactive Solver</h2>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.9rem">
+          <button type="button" class="small active" data-nb-dataset="weather">Dataset: Weather (Day 10/11 Demo 1)</button>
+          <button type="button" class="small" data-nb-dataset="computer">Dataset: Buys Computer (Day 11 Demo 2)</button>
+          <label style="display:inline-flex;align-items:center;gap:.4rem;margin:0;color:var(--text)">
+            <input id="nb-laplace" type="checkbox" checked style="width:auto"> Enable Laplace (+1) Smoothing
+          </label>
+        </div>
+        <div id="nb-controls" class="grid-4" style="margin-bottom:.8rem"></div>
+        <div id="nb-presets" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem"></div>
+        <div id="nb-output"></div>
+      </div>
+
+      <!-- LAB 5: k-NN SCALE + NESTED CV + PAIRED t-TEST -->
+      <div id="lab-eval" class="lab-pane panel" hidden>
+        <div class="eyebrow">Days 10 &amp; 12 · Scaling, Nested CV &amp; Statistical Comparison</div>
+        <h2>k-NN Normalization, Nested CV Fits &amp; Paired t-Test</h2>
+        <div class="grid-2">
+          <div class="metric-card">
+            <div class="m-label">Day 10 Slide 34 · Why Normalization Matters (k-NN)</div>
+            <p class="muted" style="font-size:.82rem">Query: Age 30, Income 40,000 (Age range 20–70, Income range 20k–100k)</p>
+            <div class="grid-2" style="gap:.5rem">
+              <div><label for="knn-q-age">Query Age</label><input id="knn-q-age" type="number" value="30"></div>
+              <div><label for="knn-q-inc">Query Income</label><input id="knn-q-inc" type="number" value="40000"></div>
+              <div><label for="knn-a-age">Point A Age</label><input id="knn-a-age" type="number" value="31"></div>
+              <div><label for="knn-a-inc">Point A Income</label><input id="knn-a-inc" type="number" value="52000"></div>
+              <div><label for="knn-b-age">Point B Age</label><input id="knn-b-age" type="number" value="60"></div>
+              <div><label for="knn-b-inc">Point B Income</label><input id="knn-b-inc" type="number" value="41000"></div>
+            </div>
+            <div id="knn-output" class="step-box"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div class="metric-card">
+              <div class="m-label">Day 12 Slide 12 · Nested CV Fit Counter</div>
+              <div class="grid-3" style="gap:.5rem;margin-top:.5rem">
+                <div><label for="ncv-grid">Grid Sizes (e.g. 3,3)</label><input id="ncv-grid" type="text" value="3,3"></div>
+                <div><label for="ncv-in">Inner Folds</label><input id="ncv-in" type="number" min="2" value="5"></div>
+                <div><label for="ncv-out">Outer Folds</label><input id="ncv-out" type="number" min="2" value="10"></div>
+              </div>
+              <div id="ncv-output" class="step-box"></div>
+            </div>
+
+            <div class="metric-card">
+              <div class="m-label">Day 12 Slide 24 · Paired t-Test (Same 10 Folds)</div>
+              <div class="grid-3" style="gap:.5rem;margin-top:.5rem">
+                <div><label for="tt-dbar">Mean Diff (d̄)</label><input id="tt-dbar" type="number" step="0.01" value="1.17"></div>
+                <div><label for="tt-s">Std Dev (s)</label><input id="tt-s" type="number" step="0.01" value="3.09"></div>
+                <div><label for="tt-k">Folds (k)</label><input id="tt-k" type="number" min="2" value="10"></div>
+              </div>
+              <div id="tt-output" class="step-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 6: CLUSTERING (k-MEANS + SILHOUETTE + HIERARCHICAL 1D) -->
+      <div id="lab-cluster" class="lab-pane panel" hidden>
+        <div class="eyebrow">Day 13 + Exercise Worksheet · Unsupervised Clustering</div>
+        <h2>2D k-Means + Silhouette &amp; 1D Hierarchical Linkage Solver</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Part A · 2D k-Means &amp; Silhouette Score</h3>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem">
+              <button type="button" class="small active" data-km-preset="worksheet">Day 13 Worksheet Part A (5 pts, A &amp; C)</button>
+              <button type="button" class="small" data-km-preset="slide9">Day 13 Slide 9 &amp; 12 (6 pts, A &amp; D)</button>
+            </div>
+            <div class="svg-stage" id="km-svg"></div>
+            <div id="km-output" class="step-box"></div>
+          </div>
+
+          <div>
+            <h3>Part B · 1D Hierarchical Clustering (Single vs Complete)</h3>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem">
+              <button type="button" class="small active" data-hc-preset="worksheet">Worksheet Part B: 1, 2, 4, 8, 13</button>
+              <button type="button" class="small" data-hc-preset="slide20">Slide 20: 1, 2, 6, 8, 15</button>
+            </div>
+            <label for="hc-input">1D Points (comma-separated numbers)</label>
+            <input id="hc-input" type="text" value="1, 2, 4, 8, 13">
+            <div id="hc-output" style="margin-top:.8rem"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: REFERENCE TABLES & SCRATCHPAD -->
+    <section id="view-ref" class="view" hidden>
+      <div class="panel">
+        <div class="eyebrow">Searchable via smart-search.js</div>
+        <h2>Master Formula &amp; AI Studio Operator Reference</h2>
+        <label for="ref-search">Filter all formulas, operators, and algorithms (multi-keyword supported, e.g. <code>laplace</code>, <code>day 12</code>, <code>k-means</code>)</label>
+        <input id="ref-search" type="text" placeholder="Type keywords to filter all 3 tables below...">
+      </div>
+
+      <div class="panel">
+        <h3>1. Exam Formula Sheet (Days 09–13)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Day</th><th>Formula Name</th><th>Expression</th><th>Exam Note</th></tr></thead>
+            <tbody id="ref-formulas-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>2. Algorithm Comparison Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Algorithm</th><th>Type</th><th>Scale First?</th><th>Categorical?</th><th>Strengths</th><th>Weaknesses / Watch Out</th></tr></thead>
+            <tbody id="ref-algo-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>3. Turbo Prep &amp; AI Studio Operator Reference</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Day</th><th>Tool</th><th>Operator</th><th>Key Setting / Wiring</th><th>Purpose</th></tr></thead>
+            <tbody id="ref-ops-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="eyebrow">Practice Workspace</div>
+        <h3>4. Digital Calculation Scratchpad</h3>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem;align-items:center">
+          <button type="button" class="small active" id="pad-pen">Pen (Cyan)</button>
+          <button type="button" class="small" id="pad-amber">Highlight (Amber)</button>
+          <button type="button" class="small" id="pad-eraser">Eraser</button>
+          <button type="button" class="small" id="pad-clear">Clear Canvas</button>
+        </div>
+        <canvas id="scratchpad-canvas" width="1100" height="300"></canvas>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ACTIVE RECALL QUIZ -->
+    <section id="view-quiz" class="view" hidden>
+      <div class="panel">
+        <div class="eyebrow">Evidence-Based Active Recall · 32 Questions</div>
+        <h2>Exam Practice Quiz &amp; Revisit List</h2>
+        <div class="quiz-filters">
+          <button type="button" class="small active" data-qday="ALL">All Days (32)</button>
+          <button type="button" class="small" data-qday="Day 09">Day 09 (6)</button>
+          <button type="button" class="small" data-qday="Day 10">Day 10 (8)</button>
+          <button type="button" class="small" data-qday="Day 11">Day 11 (5)</button>
+          <button type="button" class="small" data-qday="Day 12">Day 12 (7)</button>
+          <button type="button" class="small" data-qday="Day 13">Day 13 (6)</button>
+          <button type="button" class="small" data-qday="REVISIT" id="revisit-filter-btn">Revisit List Only (0)</button>
+        </div>
+        <label for="quiz-search">Search questions (powered by <code>smart-search.js</code>)</label>
+        <input id="quiz-search" type="text" placeholder="Filter questions by topic, formula, or keyword...">
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+  </main>
+
+  <section id="print-area" aria-hidden="true"></section>
+
+  <footer>
+    <div class="wrap">
+      <strong>ICT 324 DataQuest</strong> · Built from course slides (Days 09–13 &amp; Day 13 Exercise Worksheet, Dr. Kritsada Sriphaew, RSU). Zero-build static site ready for offline study &amp; GitHub Pages.
+    </div>
+  </footer>
+</body>
+</html>
